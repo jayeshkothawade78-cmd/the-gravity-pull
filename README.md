@@ -1,2 +1,14 @@
-# the-gravity-pull
-An interactive Gravity Pull Website that demonstrates the concept of gravity through a modern and engaging web experience. Designed with a user-friendly interface, smooth animations, and attractive visuals to make learning about gravitational force more interesting and interactive.
+# 🌍 Gravity Pull Website
+
+An interactive website that demonstrates the concept of gravity through engaging visuals and animations.
+
+## Features
+- Interactive user interface
+- Gravity-based animations
+- Responsive design
+- Modern web experience
+
+## Technologies Used
+- HTML
+- CSS
+- JavaScript
