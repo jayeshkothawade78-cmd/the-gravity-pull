@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherScatter — Interactive Image Particle Physics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="particle-canvas" aria-label="Interactive particle scatter canvas"></canvas>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+      <div class="drop-card">
+        <div class="drop-icon">✦</div>
+        <h2>Drop Image to Scatter</h2>
+        <p>PNG, JPG, WebP, or SVG — processed locally in your browser</p>
+      </div>
+    </div>
+
+    <!-- Top Header / Status Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>AetherScatter</h1>
+          <p class="subtitle">Move cursor to scatter · Click for shockwave · Drop any image</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="stats-pill" title="Live simulation telemetry">
+          <span id="particle-count">0 pts</span>
+          <span class="divider">·</span>
+          <span id="fps-counter">60 fps</span>
+        </div>
+        <button id="toggle-hud-btn" class="icon-btn" type="button" title="Toggle controls (H)" aria-label="Toggle controls">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Controls</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Control Dock -->
+    <aside id="hud-panel" class="hud-panel" aria-label="Particle simulation controls">
+      <!-- Image Source Section -->
+      <section class="panel-section">
+        <div class="section-header">
+          <span class="section-label">Artwork Source</span>
+          <label class="upload-btn" for="image-upload">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Upload Image
+          </label>
+          <input id="image-upload" type="file" accept="image/*" hidden />
+        </div>
+
+        <div class="preset-grid" role="group" aria-label="Built-in artworks">
+          <button class="preset-btn active" data-preset="nebula" type="button">
+            <span class="swatch swatch-nebula"></span>
+            <span>Solaris</span>
+          </button>
+          <button class="preset-btn" data-preset="prism" type="button">
+            <span class="swatch swatch-prism"></span>
+            <span>Prism</span>
+          </button>
+          <button class="preset-btn" data-preset="flora" type="button">
+            <span class="swatch swatch-flora"></span>
+            <span>Lotus</span>
+          </button>
+          <button class="preset-btn" data-preset="horizon" type="button">
+            <span class="swatch swatch-horizon"></span>
+            <span>Horizon</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Cursor Force Mode -->
+      <section class="panel-section">
+        <div class="section-header">
+          <span class="section-label">Cursor Field</span>
+          <label class="toggle-chip" title="Release spring return so particles drift in zero gravity">
+            <input id="zero-g-toggle" type="checkbox" />
+            <span>Zero-G</span>
+          </label>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Physics interaction mode">
+          <button class="mode-btn active" data-mode="repel" type="button">Scatter</button>
+          <button class="mode-btn" data-mode="attract" type="button">Gravity</button>
+          <button class="mode-btn" data-mode="vortex" type="button">Vortex</button>
+        </div>
+      </section>
+
+      <!-- Physics Sliders -->
+      <section class="panel-section sliders-grid">
+        <div class="slider-row">
+          <div class="slider-meta">
+            <label for="density-slider">Resolution</label>
+            <span id="density-val" class="mono-val">High</span>
+          </div>
+          <input id="density-slider" type="range" min="3" max="10" step="1" value="5" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-meta">
+            <label for="size-slider">Particle Size</label>
+            <span id="size-val" class="mono-val">2.4 px</span>
+          </div>
+          <input id="size-slider" type="range" min="1" max="6" step="0.2" value="2.4" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-meta">
+            <label for="radius-slider">Field Radius</label>
+            <span id="radius-val" class="mono-val">140 px</span>
+          </div>
+          <input id="radius-slider" type="range" min="40" max="320" step="10" value="140" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-meta">
+            <label for="force-slider">Scatter Force</label>
+            <span id="force-val" class="mono-val">18</span>
+          </div>
+          <input id="force-slider" type="range" min="4" max="45" step="1" value="18" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-meta">
+            <label for="ease-slider">Reform Snap</label>
+            <span id="ease-val" class="mono-val">0.08</span>
+          </div>
+          <input id="ease-slider" type="range" min="0.02" max="0.22" step="0.01" value="0.08" />
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="panel-section actions-row">
+        <button id="explode-btn" class="action-btn primary" type="button">
+          Explode
+        </button>
+        <button id="reform-btn" class="action-btn" type="button">
+          Reform
+        </button>
+        <button id="snapshot-btn" class="action-btn" type="button" title="Save canvas as PNG">
+          Save PNG
+        </button>
+      </section>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
